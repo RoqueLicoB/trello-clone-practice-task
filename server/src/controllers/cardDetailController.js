@@ -27,6 +27,10 @@ export async function getCard(req, res, next) {
         checklists: {
           include: { items: true },
         },
+        comments: {
+          include: { user: { select: { id: true, name: true } } },
+          orderBy: { createdAt: 'desc' },
+        },
       },
     });
 

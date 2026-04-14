@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trello Clone — App Overview</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #12121a;
+      --bg-card: #1a1a26;
+      --bg-card-hover: #22222f;
+      --border: #2a2a3a;
+      --border-glow: rgba(99, 102, 241, 0.25);
+      --text-primary: #e4e4eb;
+      --text-secondary: #8888a0;
+      --text-muted: #55556a;
+      --accent-indigo: #6366f1;
+      --accent-cyan: #22d3ee;
+      --accent-green: #34d399;
+      --accent-yellow: #fbbf24;
+      --accent-red: #f87171;
+      --accent-purple: #a78bfa;
+      --accent-orange: #fb923c;
+      --accent-pink: #f472b6;
+      --gradient-main: linear-gradient(135deg, #6366f1, #22d3ee);
+      --gradient-green: linear-gradient(135deg, #34d399, #22d3ee);
+      --gradient-warm: linear-gradient(135deg, #f97316, #f472b6);
+      --glow-indigo: 0 0 30px rgba(99, 102, 241, 0.15);
+      --glow-cyan: 0 0 30px rgba(34, 211, 238, 0.12);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+    }
+
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── Background effects ── */
+    .bg-grid {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image:
+        radial-gradient(ellipse 800px 600px at 20% 10%, rgba(99,102,241,0.06), transparent),
+        radial-gradient(ellipse 600px 400px at 80% 80%, rgba(34,211,238,0.04), transparent);
+    }
+
+    .bg-dots {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.3;
+      background-image: radial-gradient(circle 1px, rgba(255,255,255,0.08) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    /* ── Navigation ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(10, 10, 15, 0.7);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+    }
+    .nav-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    .nav-logo {
+      font-weight: 800; font-size: 1.15rem; letter-spacing: -0.02em;
+      background: var(--gradient-main); -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .nav-links { display: flex; gap: 0.25rem; }
+    .nav-links a {
+      color: var(--text-secondary); text-decoration: none; font-size: 0.85rem;
+      font-weight: 500; padding: 0.4rem 0.85rem; border-radius: 6px;
+      transition: all 0.2s;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--text-primary); background: rgba(99,102,241,0.1);
+    }
+
+    /* ── Hero ── */
+    .hero {
+      position: relative; z-index: 1;
+      text-align: center; padding: 5rem 2rem 3rem;
+      max-width: 800px; margin: 0 auto;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: rgba(99,102,241,0.1); border: 1px solid rgba(99,102,241,0.2);
+      border-radius: 50px; padding: 0.35rem 1rem; margin-bottom: 1.5rem;
+      font-size: 0.78rem; color: var(--accent-indigo); font-weight: 500;
+    }
+    .hero-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-green); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    .hero h1 {
+      font-size: 3.2rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1;
+      background: linear-gradient(180deg, #fff 0%, #8888a0 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      margin-bottom: 1rem;
+    }
+    .hero p { color: var(--text-secondary); font-size: 1.1rem; max-width: 560px; margin: 0 auto; }
+
+    /* ── Tabs ── */
+    .tabs-container {
+      position: relative; z-index: 1;
+      max-width: 1200px; margin: 0 auto; padding: 0 2rem 4rem;
+    }
+    .tabs-header {
+      display: flex; gap: 0.25rem; justify-content: center; margin-bottom: 2.5rem;
+      background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: 12px; padding: 4px; width: fit-content; margin-left: auto; margin-right: auto;
+    }
+    .tab-btn {
+      padding: 0.55rem 1.4rem; border: none; border-radius: 8px;
+      background: transparent; color: var(--text-secondary);
+      font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.25s;
+      font-family: var(--font-sans);
+    }
+    .tab-btn:hover { color: var(--text-primary); }
+    .tab-btn.active {
+      background: var(--accent-indigo); color: #fff;
+      box-shadow: 0 2px 12px rgba(99,102,241,0.35);
+    }
+    .tab-panel { display: none; animation: fadeIn 0.35s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ── Cards / Sections ── */
+    .section-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.25rem; }
+    .section-grid.full { grid-template-columns: 1fr; }
+
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 1.75rem; transition: all 0.3s;
+    }
+    .card:hover {
+      border-color: var(--border-glow);
+      box-shadow: var(--glow-indigo);
+      transform: translateY(-2px);
+    }
+    .card-header {
+      display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;
+    }
+    .card-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.15rem; flex-shrink: 0;
+    }
+    .card-icon.indigo { background: rgba(99,102,241,0.15); }
+    .card-icon.cyan { background: rgba(34,211,238,0.15); }
+    .card-icon.green { background: rgba(52,211,153,0.15); }
+    .card-icon.yellow { background: rgba(251,191,36,0.15); }
+    .card-icon.red { background: rgba(248,113,113,0.15); }
+    .card-icon.purple { background: rgba(167,139,250,0.15); }
+    .card-icon.orange { background: rgba(251,146,60,0.15); }
+    .card-icon.pink { background: rgba(244,114,182,0.15); }
+
+    .card h3 { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; }
+    .card p, .card li { color: var(--text-secondary); font-size: 0.88rem; line-height: 1.7; }
+    .card ul { list-style: none; padding: 0; }
+    .card ul li { padding: 0.2rem 0; padding-left: 1.2rem; position: relative; }
+    .card ul li::before {
+      content: ''; position: absolute; left: 0; top: 0.65rem;
+      width: 5px; height: 5px; border-radius: 50%;
+    }
+    .bullet-indigo li::before { background: var(--accent-indigo); }
+    .bullet-cyan li::before { background: var(--accent-cyan); }
+    .bullet-green li::before { background: var(--accent-green); }
+    .bullet-yellow li::before { background: var(--accent-yellow); }
+    .bullet-red li::before { background: var(--accent-red); }
+    .bullet-purple li::before { background: var(--accent-purple); }
+    .bullet-orange li::before { background: var(--accent-orange); }
+    .bullet-pink li::before { background: var(--accent-pink); }
+
+    /* ── Badges ── */
+    .badge {
+      display: inline-block; padding: 0.15rem 0.55rem; border-radius: 5px;
+      font-size: 0.7rem; font-weight: 600; letter-spacing: 0.02em;
+    }
+    .badge-indigo { background: rgba(99,102,241,0.15); color: var(--accent-indigo); }
+    .badge-cyan { background: rgba(34,211,238,0.15); color: var(--accent-cyan); }
+    .badge-green { background: rgba(52,211,153,0.15); color: var(--accent-green); }
+    .badge-yellow { background: rgba(251,191,36,0.15); color: var(--accent-yellow); }
+    .badge-red { background: rgba(248,113,113,0.15); color: var(--accent-red); }
+    .badge-purple { background: rgba(167,139,250,0.15); color: var(--accent-purple); }
+    .badge-orange { background: rgba(251,146,60,0.15); color: var(--accent-orange); }
+
+    /* ── Architecture diagram ── */
+    .arch-diagram {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 2.5rem; margin-bottom: 1.25rem;
+    }
+    .arch-flow {
+      display: flex; align-items: center; justify-content: center; gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .arch-node {
+      background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.25rem 1.75rem; text-align: center;
+      min-width: 150px; transition: all 0.3s;
+    }
+    .arch-node:hover { border-color: var(--border-glow); box-shadow: var(--glow-indigo); }
+    .arch-node .node-icon { font-size: 1.5rem; margin-bottom: 0.4rem; }
+    .arch-node .node-label { font-weight: 700; font-size: 0.9rem; }
+    .arch-node .node-tech { color: var(--text-muted); font-size: 0.75rem; margin-top: 0.15rem; }
+    .arch-arrow { color: var(--accent-indigo); font-size: 1.4rem; font-weight: 300; }
+
+    /* ── Schema table ── */
+    .schema-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    .schema-table th {
+      text-align: left; font-size: 0.72rem; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--text-muted); padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .schema-table td {
+      padding: 0.55rem 0.75rem; font-size: 0.82rem; color: var(--text-secondary);
+      border-bottom: 1px solid rgba(42,42,58,0.5);
+    }
+    .schema-table td:first-child {
+      font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent-cyan);
+    }
+    .schema-table tr:hover td { background: rgba(99,102,241,0.03); }
+
+    /* ── Test suite ── */
+    .test-file {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 1.5rem; margin-bottom: 1rem;
+    }
+    .test-file-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1rem; cursor: pointer;
+    }
+    .test-file-name {
+      font-family: var(--font-mono); font-size: 0.85rem; font-weight: 500;
+      color: var(--accent-cyan);
+    }
+    .test-group { margin-bottom: 0.75rem; }
+    .test-group-title {
+      font-size: 0.78rem; font-weight: 600; color: var(--text-primary);
+      margin-bottom: 0.3rem; padding-left: 0.5rem;
+      border-left: 2px solid var(--accent-indigo);
+    }
+    .test-item {
+      display: flex; align-items: flex-start; gap: 0.5rem;
+      padding: 0.25rem 0 0.25rem 1rem; font-size: 0.8rem; color: var(--text-secondary);
+    }
+    .test-check { color: var(--accent-green); flex-shrink: 0; font-size: 0.75rem; }
+
+    /* ── Stats bar ── */
+    .stats-bar {
+      display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+      margin: 2.5rem 0 1rem; position: relative; z-index: 1;
+    }
+    .stat-item {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 1.25rem 1.75rem; text-align: center; min-width: 140px;
+    }
+    .stat-value {
+      font-size: 1.8rem; font-weight: 800; letter-spacing: -0.02em;
+      background: var(--gradient-main); -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .stat-label { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.15rem; font-weight: 500; }
+
+    /* ── Endpoint table ── */
+    .endpoint-row {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.5rem 0; border-bottom: 1px solid rgba(42,42,58,0.4);
+      font-size: 0.82rem;
+    }
+    .endpoint-row:last-child { border-bottom: none; }
+    .method-badge {
+      font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700;
+      padding: 0.15rem 0.5rem; border-radius: 4px; min-width: 52px; text-align: center;
+    }
+    .method-GET { background: rgba(52,211,153,0.15); color: var(--accent-green); }
+    .method-POST { background: rgba(99,102,241,0.15); color: var(--accent-indigo); }
+    .method-PATCH { background: rgba(251,191,36,0.15); color: var(--accent-yellow); }
+    .method-DELETE { background: rgba(248,113,113,0.15); color: var(--accent-red); }
+    .endpoint-path { font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent-cyan); }
+    .endpoint-desc { color: var(--text-muted); font-size: 0.78rem; margin-left: auto; }
+
+    /* ── Footer ── */
+    footer {
+      position: relative; z-index: 1;
+      text-align: center; padding: 3rem 2rem;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted); font-size: 0.8rem;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 640px) {
+      .hero h1 { font-size: 2rem; }
+      .section-grid { grid-template-columns: 1fr; }
+      .arch-flow { flex-direction: column; }
+      .arch-arrow { transform: rotate(90deg); }
+      .stats-bar { flex-direction: column; align-items: center; }
+      .nav-links a { padding: 0.3rem 0.5rem; font-size: 0.78rem; }
+      .endpoint-desc { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-dots"></div>
+
+<!-- Navigation -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo">Trello Clone</div>
+    <div class="nav-links">
+      <a href="#product" class="active" onclick="switchTab('product')">Product</a>
+      <a href="#architecture" onclick="switchTab('architecture')">Architecture</a>
+      <a href="#tests" onclick="switchTab('tests')">Tests</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-badge"><span class="dot"></span> Full-Stack Application</div>
+  <h1>Trello Clone Overview</h1>
+  <p>A feature-complete project management board built with React, Express, PostgreSQL, and real-time drag-and-drop.</p>
+</section>
+
+<!-- Stats -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="stat-value">7</div>
+    <div class="stat-label">DB Models</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-value">22</div>
+    <div class="stat-label">API Endpoints</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-value">80+</div>
+    <div class="stat-label">Test Cases</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-value">3</div>
+    <div class="stat-label">Test Layers</div>
+  </div>
+</div>
+
+<!-- Tabs Content -->
+<div class="tabs-container">
+  <div class="tabs-header">
+    <button class="tab-btn active" onclick="switchTab('product')">Product</button>
+    <button class="tab-btn" onclick="switchTab('architecture')">Architecture &amp; Tech</button>
+    <button class="tab-btn" onclick="switchTab('tests')">Tests</button>
+  </div>
+
+  <!-- ═══════════════════ PRODUCT TAB ═══════════════════ -->
+  <div id="tab-product" class="tab-panel active">
+    <div class="section-grid">
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon indigo">&#128274;</div>
+          <div>
+            <h3>Authentication</h3>
+            <span class="badge badge-indigo">Secure JWT</span>
+          </div>
+        </div>
+        <ul class="bullet-indigo">
+          <li>Register with name, email, and password (min 8 chars)</li>
+          <li>Login returns short-lived access token (15 min)</li>
+          <li>Refresh token in httpOnly cookie (7 days)</li>
+          <li>Auto-refresh on token expiry &mdash; seamless UX</li>
+          <li>Logout clears tokens and redirects to login</li>
+          <li>Protected routes redirect unauthenticated users</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon cyan">&#128203;</div>
+          <div>
+            <h3>Boards Dashboard</h3>
+            <span class="badge badge-cyan">CRUD</span>
+          </div>
+        </div>
+        <ul class="bullet-cyan">
+          <li>Grid of colored board cards for the logged-in user</li>
+          <li>Create boards with title + 6 color presets</li>
+          <li>Click to navigate into a board</li>
+          <li>Delete boards with confirmation dialog</li>
+          <li>Demo seed data: 2 pre-filled boards on registration</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon green">&#128221;</div>
+          <div>
+            <h3>Lists &amp; Cards</h3>
+            <span class="badge badge-green">Core</span>
+          </div>
+        </div>
+        <ul class="bullet-green">
+          <li>Horizontal scrollable row of lists per board</li>
+          <li>Inline editing: click list titles to rename</li>
+          <li>Add lists and cards via inline forms</li>
+          <li>Delete lists with cascade to all child cards</li>
+          <li>Cards display label dots and due-date badges</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon purple">&#127912;</div>
+          <div>
+            <h3>Drag &amp; Drop</h3>
+            <span class="badge badge-purple">@hello-pangea/dnd</span>
+          </div>
+        </div>
+        <ul class="bullet-purple">
+          <li>Reorder lists horizontally within a board</li>
+          <li>Reorder cards vertically within a list</li>
+          <li>Move cards across lists with drag</li>
+          <li>Optimistic UI updates with rollback on error</li>
+          <li>Float-based positioning &mdash; no reindexing</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon yellow">&#128196;</div>
+          <div>
+            <h3>Card Detail Modal</h3>
+            <span class="badge badge-yellow">Rich editing</span>
+          </div>
+        </div>
+        <ul class="bullet-yellow">
+          <li>Editable title (click to edit, Enter/blur to save)</li>
+          <li>Description with textarea and Save/Cancel</li>
+          <li>Due date picker with color-coded badges</li>
+          <li>Close modal with X button or backdrop click</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon orange">&#127991;&#65039;</div>
+          <div>
+            <h3>Labels</h3>
+            <span class="badge badge-orange">6 Colors</span>
+          </div>
+        </div>
+        <ul class="bullet-orange">
+          <li>Add custom labels with text + color</li>
+          <li>6 preset colors: green, yellow, orange, red, purple, blue</li>
+          <li>Displayed as color pills in modal, dots on card tiles</li>
+          <li>Remove labels individually</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon red">&#9200;</div>
+          <div>
+            <h3>Due Dates</h3>
+            <span class="badge badge-red">Smart badges</span>
+          </div>
+        </div>
+        <ul class="bullet-red">
+          <li><strong style="color:var(--accent-red)">Red</strong> badge &mdash; overdue (past date)</li>
+          <li><strong style="color:var(--accent-yellow)">Yellow</strong> badge &mdash; due today</li>
+          <li><strong style="color:var(--text-muted)">Grey</strong> badge &mdash; upcoming</li>
+          <li>Formatted as "MMM D" (e.g. Jan 15)</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon pink">&#9989;</div>
+          <div>
+            <h3>Checklists</h3>
+            <span class="badge badge-purple">Progress tracking</span>
+          </div>
+        </div>
+        <ul class="bullet-pink">
+          <li>Create named checklists on any card</li>
+          <li>Add, toggle, and delete checklist items</li>
+          <li>Visual progress bar (blue &rarr; green at 100%)</li>
+          <li>Card tiles show aggregate completion (e.g. "2/5")</li>
+          <li>Delete entire checklists</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════ ARCHITECTURE TAB ═══════════════════ -->
+  <div id="tab-architecture" class="tab-panel">
+
+    <!-- System Diagram -->
+    <div class="arch-diagram">
+      <h3 style="text-align:center; margin-bottom:1.5rem; font-size:1.1rem;">System Architecture</h3>
+      <div class="arch-flow">
+        <div class="arch-node">
+          <div class="node-icon">&#127760;</div>
+          <div class="node-label">Browser</div>
+          <div class="node-tech">React 18 + Vite</div>
+        </div>
+        <div class="arch-arrow">&rarr;</div>
+        <div class="arch-node">
+          <div class="node-icon">&#9889;</div>
+          <div class="node-label">REST API</div>
+          <div class="node-tech">Express + JWT</div>
+        </div>
+        <div class="arch-arrow">&rarr;</div>
+        <div class="arch-node">
+          <div class="node-icon">&#9882;&#65039;</div>
+          <div class="node-label">ORM</div>
+          <div class="node-tech">Prisma 6</div>
+        </div>
+        <div class="arch-arrow">&rarr;</div>
+        <div class="arch-node">
+          <div class="node-icon">&#128451;</div>
+          <div class="node-label">Database</div>
+          <div class="node-tech">PostgreSQL</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-grid">
+
+      <!-- Tech Stack -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon cyan">&#128187;</div>
+          <h3>Frontend Stack</h3>
+        </div>
+        <ul class="bullet-cyan">
+          <li><strong>React 18.2</strong> &mdash; Component UI framework</li>
+          <li><strong>Vite 5</strong> &mdash; Build tool + dev server</li>
+          <li><strong>Tailwind CSS 3</strong> &mdash; Utility-first styling</li>
+          <li><strong>React Router 6</strong> &mdash; Client-side routing</li>
+          <li><strong>Axios</strong> &mdash; HTTP client with interceptors</li>
+          <li><strong>@hello-pangea/dnd</strong> &mdash; Drag and drop</li>
+          <li><strong>React Hot Toast</strong> &mdash; Notifications</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon indigo">&#9881;&#65039;</div>
+          <h3>Backend Stack</h3>
+        </div>
+        <ul class="bullet-indigo">
+          <li><strong>Node.js + Express</strong> &mdash; REST API server</li>
+          <li><strong>Prisma 6</strong> &mdash; Type-safe ORM</li>
+          <li><strong>PostgreSQL</strong> &mdash; Relational database</li>
+          <li><strong>jsonwebtoken</strong> &mdash; JWT auth tokens</li>
+          <li><strong>bcryptjs</strong> &mdash; Password hashing (10 rounds)</li>
+          <li><strong>Zod</strong> &mdash; Input validation schemas</li>
+          <li><strong>cookie-parser</strong> &mdash; httpOnly cookie handling</li>
+        </ul>
+      </div>
+
+      <!-- Database Schema -->
+      <div class="card" style="grid-column: 1 / -1;">
+        <div class="card-header">
+          <div class="card-icon green">&#128451;</div>
+          <h3>Database Schema &mdash; 7 Models</h3>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="schema-table">
+            <thead>
+              <tr><th>Model</th><th>Key Fields</th><th>Relations</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>User</td>
+                <td>id, email (unique), password, name, createdAt</td>
+                <td>has many <span style="color:var(--accent-indigo)">Board</span></td>
+              </tr>
+              <tr>
+                <td>Board</td>
+                <td>id, title, color (default #0079bf), ownerId, createdAt</td>
+                <td>belongs to User, has many <span style="color:var(--accent-indigo)">List</span></td>
+              </tr>
+              <tr>
+                <td>List</td>
+                <td>id, title, position (Float), boardId, createdAt</td>
+                <td>belongs to Board (cascade), has many <span style="color:var(--accent-indigo)">Card</span></td>
+              </tr>
+              <tr>
+                <td>Card</td>
+                <td>id, title, description?, position (Float), dueDate?, listId</td>
+                <td>belongs to List (cascade), has many <span style="color:var(--accent-indigo)">Label</span>, <span style="color:var(--accent-indigo)">Checklist</span></td>
+              </tr>
+              <tr>
+                <td>Label</td>
+                <td>id, text, color, cardId</td>
+                <td>belongs to Card (cascade)</td>
+              </tr>
+              <tr>
+                <td>Checklist</td>
+                <td>id, title, cardId</td>
+                <td>belongs to Card (cascade), has many <span style="color:var(--accent-indigo)">ChecklistItem</span></td>
+              </tr>
+              <tr>
+                <td>ChecklistItem</td>
+                <td>id, text, checked (default false), checklistId</td>
+                <td>belongs to Checklist (cascade)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- API Endpoints -->
+      <div class="card" style="grid-column: 1 / -1;">
+        <div class="card-header">
+          <div class="card-icon orange">&#128279;</div>
+          <h3>API Endpoints &mdash; 22 Routes</h3>
+        </div>
+
+        <h4 style="font-size:0.78rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.08em; margin: 1rem 0 0.5rem;">Authentication</h4>
+        <div class="endpoint-row"><span class="method-badge method-POST">POST</span><span class="endpoint-path">/api/auth/register</span><span class="endpoint-desc">Create account</span></div>
+        <div class="endpoint-row"><span class="method-badge method-POST">POST</span><span class="endpoint-path">/api/auth/login</span><span class="endpoint-desc">Login + set cookie</span></div>
+        <div class="endpoint-row"><span class="method-badge method-POST">POST</span><span class="endpoint-path">/api/auth/refresh</span><span class="endpoint-desc">New access token</span></div>
+        <div class="endpoint-row"><span class="method-badge method-POST">POST</span><span class="endpoint-path">/api/auth/logout</span><span class="endpoint-desc">Clear cookie</span></div>
+
+        <h4 style="font-size:0.78rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.08em; margin: 1rem 0 0.5rem;">Boards</h4>
+        <div class="endpoint-row"><span class="method-badge method-GET">GET</span><span class="endpoint-path">/api/boards</span><span class="endpoint-desc">List user's boards</span></div>
+        <div class="endpoint-row"><span class="method-badge method-POST">POST</span><span class="endpoint-path">/api/boards</span><span class="endpoint-desc">Create board</span></div>
+        <div class="endpoint-row"><span class="method-badge method-GET">GET</span><span class="endpoint-path">/api/boards/:id</span><span class="endpoint-desc">Board + lists + cards</span></div>
+        <div class="endpoint-row"><span class="method-badge method-PATCH">PATCH</span><span class="endpoint-path">/api/boards/:id</span><span class="endpoint-desc">Update title/color</span></div>
+        <div class="endpoint-row"><span class="method-badge method-DELETE">DEL</span><span class="endpoint-path">/api/boards/:id</span><span class="endpoint-desc">Delete (cascade)</span></div>
+
+        <h4 style="font-size:0.78rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.08em; margin: 1rem 0 0.5rem;">Lists</h4>
+        <div class="endpoint-row"><span class="method-badge method-POST">POST</span><span class="endpoint-path">/api/boards/:boardId/lists</span><span class="endpoint-desc">Create list</span></div>
+        <div class="endpoint-row"><span class="method-badge method-PATCH">PATCH</span><span class="endpoint-path">/api/boards/:boardId/lists/:id</span><span class="endpoint-desc">Rename</span></div>
+        <div class="endpoint-row"><span class="method-badge method-PATCH">PATCH</span><span class="endpoint-path">/api/boards/:boardId/lists/:id/move</span><span class="endpoint-desc">Reorder</span></div>
+        <div class="endpoint-row"><span class="method-badge method-DELETE">DEL</span><span class="endpoint-path">/api/boards/:boardId/lists/:id</span><span class="endpoint-desc">Delete (cascade)</span></div>
+
+        <h4 style="font-size:0.78rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.08em; margin: 1rem 0 0.5rem;">Cards</h4>
+        <div class="endpoint-row"><span class="method-badge method-POST">POST</span><span class="endpoint-path">/api/lists/:listId/cards</span><span class="endpoint-desc">Create card</span></div>
+        <div class="endpoint-row"><span class="method-badge method-PATCH">PATCH</span><span class="endpoint-path">/api/lists/:listId/cards/:id</span><span class="endpoint-desc">Update fields</span></div>
+        <div class="endpoint-row"><span class="method-badge method-DELETE">DEL</span><span class="endpoint-path">/api/lists/:listId/cards/:id</span><span class="endpoint-desc">Delete card</span></div>
+
+        <h4 style="font-size:0.78rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.08em; margin: 1rem 0 0.5rem;">Card Details</h4>
+        <div class="endpoint-row"><span class="method-badge method-GET">GET</span><span class="endpoint-path">/api/cards/:cardId</span><span class="endpoint-desc">Full card detail</span></div>
+        <div class="endpoint-row"><span class="method-badge method-POST">POST</span><span class="endpoint-path">/api/cards/:cardId/labels</span><span class="endpoint-desc">Add label</span></div>
+        <div class="endpoint-row"><span class="method-badge method-DELETE">DEL</span><span class="endpoint-path">/api/cards/:cardId/labels/:labelId</span><span class="endpoint-desc">Remove label</span></div>
+        <div class="endpoint-row"><span class="method-badge method-POST">POST</span><span class="endpoint-path">/api/cards/:cardId/checklists</span><span class="endpoint-desc">Add checklist</span></div>
+        <div class="endpoint-row"><span class="method-badge method-POST">POST</span><span class="endpoint-path">/api/cards/:cardId/checklists/:id/items</span><span class="endpoint-desc">Add item</span></div>
+        <div class="endpoint-row"><span class="method-badge method-PATCH">PATCH</span><span class="endpoint-path">/api/cards/:cardId/checklists/:id/items/:itemId</span><span class="endpoint-desc">Toggle item</span></div>
+      </div>
+
+      <!-- Security -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon red">&#128737;&#65039;</div>
+          <h3>Security Model</h3>
+        </div>
+        <ul class="bullet-red">
+          <li>Access token in memory (not localStorage) &mdash; prevents XSS</li>
+          <li>Refresh token in httpOnly cookie &mdash; no JS access</li>
+          <li>Bcrypt hashing (10 salt rounds)</li>
+          <li>Zod validation on all inputs</li>
+          <li>Owner-only board access (403 on mismatch)</li>
+          <li>CORS whitelist with credentials</li>
+        </ul>
+      </div>
+
+      <!-- Key Patterns -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon purple">&#128161;</div>
+          <h3>Key Design Patterns</h3>
+        </div>
+        <ul class="bullet-purple">
+          <li>Float-based positioning avoids full reindexing</li>
+          <li>Optimistic UI updates with error rollback</li>
+          <li>Axios interceptor queues requests during refresh</li>
+          <li>Cascade deletes via Prisma schema relations</li>
+          <li>AuthContext wraps app with user, login, logout</li>
+          <li>Seed data on registration (fire-and-forget)</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════ TESTS TAB ═══════════════════ -->
+  <div id="tab-tests" class="tab-panel">
+
+    <!-- Overview cards -->
+    <div class="section-grid" style="margin-bottom: 1.5rem;">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon green">&#128220;</div>
+          <div>
+            <h3>Server Tests</h3>
+            <span class="badge badge-green">Jest + Supertest</span>
+          </div>
+        </div>
+        <p>Integration tests hitting real API endpoints against a test database. Covers auth, boards, lists, cards, labels, checklists, and middleware.</p>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon indigo">&#9883;</div>
+          <div>
+            <h3>Client Tests</h3>
+            <span class="badge badge-indigo">Vitest + RTL</span>
+          </div>
+        </div>
+        <p>Component and context unit tests using React Testing Library with mocked API calls. Covers rendering, user interactions, and state management.</p>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon purple">&#127917;</div>
+          <div>
+            <h3>E2E Tests</h3>
+            <span class="badge badge-purple">Playwright</span>
+          </div>
+        </div>
+        <p>Full browser automation testing user workflows end-to-end: registration, board management, list/card operations, and the card detail modal.</p>
+      </div>
+    </div>
+
+    <!-- Detailed test suites -->
+    <h3 style="font-size:1rem; margin-bottom:1rem; color:var(--text-primary);">
+      <span style="background:var(--gradient-green);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Server Test Suites</span>
+      <span style="color:var(--text-muted); font-size:0.8rem; font-weight:400;"> &mdash; server/src/__tests__/</span>
+    </h3>
+
+    <div class="test-file">
+      <div class="test-file-header">
+        <span class="test-file-name">auth.test.js</span>
+        <span class="badge badge-green">10 tests</span>
+      </div>
+      <div class="test-group">
+        <div class="test-group-title">POST /api/auth/register</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> creates a new user and returns id, email, name</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> rejects duplicate email (409)</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> rejects missing fields (400)</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> rejects short password &lt; 8 characters</div>
+      </div>
+      <div class="test-group">
+        <div class="test-group-title">POST /api/auth/login</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> returns accessToken, user, and sets refreshToken cookie</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> rejects wrong password (401)</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> rejects unknown email (401)</div>
+      </div>
+      <div class="test-group">
+        <div class="test-group-title">POST /api/auth/refresh &amp; /logout</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> returns new access token with valid refresh cookie</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> rejects when no refresh cookie sent (401)</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> logout clears the refreshToken cookie</div>
+      </div>
+    </div>
+
+    <div class="test-file">
+      <div class="test-file-header">
+        <span class="test-file-name">boards.test.js</span>
+        <span class="badge badge-green">11 tests</span>
+      </div>
+      <div class="test-group">
+        <div class="test-group-title">CRUD + Authorization</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> returns only the authenticated user's boards</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> returns empty array when user has no boards</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> creates a board with title and optional color</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> validates title is required (400)</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> returns board with nested lists and cards</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> returns 404 for unknown id</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> returns 403 for another user's board</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> updates title and color</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> deletes board and cascades to lists/cards</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> 403 on update/delete of another user's board</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> 404 on update/delete of unknown board</div>
+      </div>
+    </div>
+
+    <div class="test-file">
+      <div class="test-file-header">
+        <span class="test-file-name">lists.test.js</span>
+        <span class="badge badge-green">8 tests</span>
+      </div>
+      <div class="test-group">
+        <div class="test-group-title">List Operations</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> creates a list with auto-positioned value</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> auto-increments position for subsequent lists</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> validates title is required</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> returns 404/403 for unknown/unauthorized board</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> renames a list</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> reorders a list by setting new position</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> validates position is required for move</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> deletes a list and cascades to cards</div>
+      </div>
+    </div>
+
+    <div class="test-file">
+      <div class="test-file-header">
+        <span class="test-file-name">cards.test.js</span>
+        <span class="badge badge-green">17 tests</span>
+      </div>
+      <div class="test-group">
+        <div class="test-group-title">Card CRUD</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> creates card with auto-position</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> updates title, description, dueDate, listId</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> clears dueDate by sending null</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> moves card to a different list</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> returns full card with labels and checklists</div>
+      </div>
+      <div class="test-group">
+        <div class="test-group-title">Labels &amp; Checklists</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> creates and removes labels</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> validates label text and color required</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> creates and deletes checklists</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> adds, toggles, and deletes checklist items</div>
+      </div>
+    </div>
+
+    <div class="test-file">
+      <div class="test-file-header">
+        <span class="test-file-name">middleware.test.js</span>
+        <span class="badge badge-green">6 tests</span>
+      </div>
+      <div class="test-group">
+        <div class="test-group-title">Auth Middleware Guards</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> rejects missing Authorization header</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> rejects malformed header (no Bearer prefix)</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> rejects empty Bearer token</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> rejects expired token</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> rejects token signed with wrong secret</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> rejects completely invalid JWT string</div>
+      </div>
+    </div>
+
+    <h3 style="font-size:1rem; margin: 1.5rem 0 1rem; color:var(--text-primary);">
+      <span style="background:var(--gradient-main);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Client Test Suites</span>
+      <span style="color:var(--text-muted); font-size:0.8rem; font-weight:400;"> &mdash; client/src/__tests__/</span>
+    </h3>
+
+    <div class="test-file">
+      <div class="test-file-header">
+        <span class="test-file-name">AuthContext.test.jsx</span>
+        <span class="badge badge-indigo">7 tests</span>
+      </div>
+      <div class="test-group">
+        <div class="test-group-title">Auth Provider State</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> shows loading state on mount then resolves</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> attempts refresh on mount</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> sets user to null when refresh fails</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> login() stores token and sets user</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> logout() clears user and calls API</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> logout() clears user even when API fails</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> register() calls API then logs in</div>
+      </div>
+    </div>
+
+    <div class="test-file">
+      <div class="test-file-header">
+        <span class="test-file-name">BoardCard.test.jsx</span>
+        <span class="badge badge-indigo">7 tests</span>
+      </div>
+      <div class="test-group">
+        <div class="test-group-title">Board Dashboard UI</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> renders board title and color as background</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> uses default color when board has no color</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> delete button triggers confirmation dialog</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> deletes board on confirm, cancels on deny</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> shows "Create new board" button</div>
+      </div>
+    </div>
+
+    <div class="test-file">
+      <div class="test-file-header">
+        <span class="test-file-name">BoardView.test.jsx</span>
+        <span class="badge badge-indigo">9 tests</span>
+      </div>
+      <div class="test-group">
+        <div class="test-group-title">Board Detail View</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> renders board title, lists, and cards from API</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> shows "Board not found" on null data</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> "Add another list" shows input form on click</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> creates list on form submission</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> "Add a card" shows card input on click</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> creates card on form submission</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> renders board background color</div>
+      </div>
+    </div>
+
+    <div class="test-file">
+      <div class="test-file-header">
+        <span class="test-file-name">CardModal.test.jsx</span>
+        <span class="badge badge-indigo">10 tests</span>
+      </div>
+      <div class="test-group">
+        <div class="test-group-title">Card Detail Modal</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> opens with correct title and description</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> shows placeholder for empty description</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> displays labels as colored pills</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> saves title on blur and Enter key</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> adds label via form</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> renders checklist with progress</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> toggles checklist item and updates progress</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> calls onClose on close button click</div>
+      </div>
+    </div>
+
+    <div class="test-file">
+      <div class="test-file-header">
+        <span class="test-file-name">DueDateBadge.test.jsx</span>
+        <span class="badge badge-indigo">8 tests</span>
+      </div>
+      <div class="test-group">
+        <div class="test-group-title">Due Date Badge Rendering</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> returns null when no date provided</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> red badge for overdue / yesterday</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> yellow badge for today</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> grey badge for future / tomorrow</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> displays formatted date text (e.g. "Jun 15")</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> contains clock icon SVG</div>
+      </div>
+    </div>
+
+    <h3 style="font-size:1rem; margin: 1.5rem 0 1rem; color:var(--text-primary);">
+      <span style="background:var(--gradient-warm);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">E2E Test Suites</span>
+      <span style="color:var(--text-muted); font-size:0.8rem; font-weight:400;"> &mdash; e2e/tests/</span>
+    </h3>
+
+    <div class="test-file">
+      <div class="test-file-header">
+        <span class="test-file-name">auth.spec.ts</span>
+        <span class="badge badge-purple">4 tests</span>
+      </div>
+      <div class="test-group">
+        <div class="test-group-title">Full Auth Workflow</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> register with valid credentials &rarr; lands on /boards</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> cannot register with duplicate email (error toast)</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> login and logout full flow</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> /boards redirects to /login when logged out</div>
+      </div>
+    </div>
+
+    <div class="test-file">
+      <div class="test-file-header">
+        <span class="test-file-name">boards.spec.ts</span>
+        <span class="badge badge-purple">4 tests</span>
+      </div>
+      <div class="test-group">
+        <div class="test-group-title">Board Management</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> create a new board from the dashboard</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> board appears in grid with correct title</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> delete a board (confirm &rarr; disappears)</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> navigate to a board view</div>
+      </div>
+    </div>
+
+    <div class="test-file">
+      <div class="test-file-header">
+        <span class="test-file-name">lists-cards.spec.ts</span>
+        <span class="badge badge-purple">5 tests</span>
+      </div>
+      <div class="test-group">
+        <div class="test-group-title">Lists &amp; Cards Operations</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> add a list to a board</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> rename a list inline</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> add a card to a list</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> delete a list and its cards disappear</div>
+        <div class="test-item"><span class="test-check" style="color:var(--text-muted)">&#8212;</span><span style="color:var(--text-muted)"> drag card between lists (skipped &mdash; fragile in headless)</span></div>
+      </div>
+    </div>
+
+    <div class="test-file">
+      <div class="test-file-header">
+        <span class="test-file-name">card-detail.spec.ts</span>
+        <span class="badge badge-purple">8 tests</span>
+      </div>
+      <div class="test-group">
+        <div class="test-group-title">Card Detail Modal Workflows</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> open a card modal</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> edit the card title</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> add a description and save</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> set a due date &rarr; badge appears</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> add a label &rarr; pill appears</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> add checklist, check item &rarr; progress 100%</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> close modal with X button</div>
+        <div class="test-item"><span class="test-check">&#10003;</span> close modal with backdrop click</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  Trello Clone &mdash; Full-Stack Portfolio Project &mdash; React + Express + PostgreSQL
+</footer>
+
+<script>
+  function switchTab(name) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+
+    document.getElementById('tab-' + name).classList.add('active');
+
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      if (b.textContent.toLowerCase().includes(name === 'architecture' ? 'architecture' : name)) {
+        b.classList.add('active');
+      }
+    });
+
+    document.querySelectorAll('.nav-links a').forEach(a => {
+      if (a.getAttribute('href') === '#' + name) {
+        a.classList.add('active');
+      }
+    });
+  }
+</script>
+</body>
+</html>

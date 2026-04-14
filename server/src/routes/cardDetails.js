@@ -10,6 +10,11 @@ import {
   updateChecklistItem,
   deleteChecklistItem,
 } from '../controllers/cardDetailController.js';
+import {
+  getComments,
+  createComment,
+  deleteComment,
+} from '../controllers/commentController.js';
 
 const router = Router({ mergeParams: true });
 
@@ -26,5 +31,9 @@ router.delete('/checklists/:checklistId', deleteChecklist);
 router.post('/checklists/:checklistId/items', createChecklistItem);
 router.patch('/checklists/:checklistId/items/:itemId', updateChecklistItem);
 router.delete('/checklists/:checklistId/items/:itemId', deleteChecklistItem);
+
+router.get('/comments', getComments);
+router.post('/comments', createComment);
+router.delete('/comments/:commentId', deleteComment);
 
 export default router;
